@@ -6,7 +6,7 @@
 /*   By: kecheong <kecheong@student.42kl.edu.my>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 10:10:01 by kecheong          #+#    #+#             */
-/*   Updated: 2025/05/01 10:10:38 by kecheong         ###   ########.fr       */
+/*   Updated: 2025/05/01 14:03:56 by kecheong         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,8 @@
 
 class A : public Base
 {
-
+public:
+	~A();
 };
 
 #endif
