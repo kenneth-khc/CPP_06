@@ -6,7 +6,7 @@
 /*   By: kecheong <kecheong@student.42kl.edu.my>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 21:29:03 by kecheong          #+#    #+#             */
-/*   Updated: 2025/05/13 17:41:15 by kecheong         ###   ########.fr       */
+/*   Updated: 2025/05/15 23:02:22 by kecheong         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,20 +25,21 @@ typedef std::numeric_limits<int>	int_limits;
 typedef std::numeric_limits<float>	float_limits;
 typedef std::numeric_limits<double>	double_limits;
 
+/* heading for printing each type, aligned with spaces so the output looks nicer */
 #define CHAR_HEADING	"char   : "
 #define INT_HEADING		"int    : "
 #define FLOAT_HEADING	"float  : "
 #define DOUBLE_HEADING	"double : "
 
 /* the possible results of trying to convert the string into a literal */
-/* conversion is done by turning the input into a stringstream and using its
- * >> operator, where it essentially calls scanf() into the variable on the
- * right hand side of >> */
+/* conversion is done by using strtol()/strtof()/strtod() and checking
+ * its end_ptr to determine whether it successfully parsed the entire string,
+ * and errno if the conversion is out of range */
 enum ConversionResult
 {
-	FAILURE, // conversion from stringstream>> failed
+	FAILURE,
 	SUCCESS,
-	OUT_OF_RANGE, // technically a success, but it gets truncated into the variable
+	OUT_OF_RANGE, // report it as the correct intended type but out of range
 	NON_DISPLAYABLE // a character that cannot be displayed
 };
 
@@ -80,7 +81,6 @@ float		assignFloatPseudoLiteral(const std::string& input);
 double		assignDoublePseudoLiteral(const std::string& input);
 std::string	format(float);
 std::string	format(double);
-std::string::size_type	findExponent(const std::string&);
 
 /* Template implementations */
 

@@ -107,22 +107,6 @@ std::string	format(double d)
 	return trimmed;
 }
 
-/* this looks for an exponent in the string, where exponent can be `e` or `E`
- * it's fine to just return the first exponent found, because if there were
- * more than 1 exponent, it would fail later during stringstream conversion
- * anyways */
-std::string::size_type	findExponent(const std::string& input)
-{
-	for (std::string::size_type i = 0; i < input.size(); ++i)
-	{
-		if (input[i] == 'e' || input[i] == 'E')
-		{
-			return i;
-		}
-	}
-	return input.npos;
-}
-
 float	assignFloatPseudoLiteral(const std::string& input)
 {
 	if (input == "+inff")

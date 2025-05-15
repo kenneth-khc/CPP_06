@@ -6,15 +6,14 @@
 /*   By: kecheong <kecheong@student.42kl.edu.my>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/01/06 07:09:15 by kecheong          #+#    #+#             */
-/*   Updated: 2025/05/14 22:30:42 by kecheong         ###   ########.fr       */
+/*   Updated: 2025/05/15 23:02:52 by kecheong         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <iostream>
 #include <cctype>
-#include <sstream>
 #include <cmath>
 #include <cstdlib>
+#include <cerrno>
 #include "ScalarConverter.hpp"
 #include "utils.hpp"
 
@@ -30,6 +29,8 @@ static ConversionResult	convertToDouble(const std::string& input, double&);
 /* Converts a string representing a literal into the type that the user expects */
 void	ScalarConverter::convert(const std::string& input)
 {
+	errno = 0;
+
 	if (identifiedAsCharacter(input))
 	{
 		return ;
@@ -67,7 +68,7 @@ bool	identifiedAsCharacter(const std::string& input)
 	printAsInteger(c);
 	printAsFloat(c);
 	printAsDouble(c);
-	return result == SUCCESS || result == NON_DISPLAYABLE;
+	return result == SUCCESS;
 }
 
 ConversionResult	convertToCharacter(const std::string& input, char& c)
@@ -79,14 +80,7 @@ ConversionResult	convertToCharacter(const std::string& input, char& c)
 			not std::isdigit(testCharacter))
 		{
 			c = input[0];
-			if (std::isprint(c))
-			{
-				return SUCCESS;
-			}
-			else
-			{
-				return NON_DISPLAYABLE;
-			}
+			return SUCCESS;
 		}
 	}
 	return FAILURE;
@@ -123,32 +117,23 @@ bool	identifiedAsInteger(const std::string& input)
 
 ConversionResult	convertToInteger(const std::string& input, int& i)
 {
-	std::stringstream	ss(input);
-	if (input.find('x') != input.npos || input.find('X') != input.npos)
+	char*		end = NULL;
+	const char*	start = input.c_str();
+	const long	longNum = std::strtol(start, &end, 0);
+
+	if (*end != '\0')
 	{
-		if (input.size() <= 2)
-		{
-			return FAILURE;
-		}
-		ss >> std::hex;
+		return FAILURE;
 	}
-	else if (input[0] == '0' && input.size() > 1)
+	else if (longNum < int_limits::min() || longNum > int_limits::max())
 	{
-		ss >> std::oct;
+		return OUT_OF_RANGE;
 	}
-	ss >> std::noskipws >> i;
-	if (ss.eof())
+	else
 	{
-		if (ss.fail())
-		{
-			return OUT_OF_RANGE;
-		}
-		else
-		{
-			return SUCCESS;
-		}
+		i = longNum;
+		return SUCCESS;
 	}
-	return FAILURE;
 }
 
 /* Float conversions */
@@ -187,43 +172,29 @@ ConversionResult	convertToFloat(const std::string& input, float& f)
 		f = assignFloatPseudoLiteral(input);
 		return SUCCESS;
 	}
-	if (input[input.size() - 1] != 'f')
+	// it's only a float if it ends with an 'f', reject everything otherwise
+	if (input[input.size() - 1] != 'f' ||
+		not (input.find('.') != input.npos || input.find('e') != input.npos))
 	{
 		return FAILURE;
 	}
-	std::string	trimmedInput = input.substr(0, input.size() - 1);
+	const std::string	trimmed = input.substr(0, input.size() - 1);
 
-	const std::string::size_type	exponent = findExponent(input);
-	const std::string::size_type	dot = input.find('.');
-	// only accept strings that have at least a dot or an exponent
-	if (not (dot != input.npos || exponent != input.npos))
-	{
-		return FAILURE;
-	}
-	// if there is an exponent, checks that the string ends with a digit
-	// to handle cases like "42.e" or "42.e-"
-	char	back = input[input.size() - 1];
-	if (exponent != input.npos && not std::isdigit(back))
-	{
-		return FAILURE;
-	}
+	const char*	start = trimmed.c_str();
+	char*		end = NULL;
 
-	std::stringstream	ss(trimmedInput);
-	ss >> std::noskipws >> f;
-	if (ss.eof())
+	f = std::strtof(start, &end);
+	if (*end != '\0')
 	{
-		if (ss.fail())
-		{
-			return OUT_OF_RANGE;
-		}
-		else
-		{
-			return SUCCESS;
-		}
+		return FAILURE;
+	}
+	else if (errno == ERANGE)
+	{
+		return OUT_OF_RANGE;
 	}
 	else
 	{
-		return FAILURE;
+		return SUCCESS;
 	}
 }
 
@@ -263,36 +234,25 @@ ConversionResult	convertToDouble(const std::string& input, double& d)
 		d = assignDoublePseudoLiteral(input);
 		return SUCCESS;
 	}
-	const std::string::size_type	exponent = findExponent(input);
-	const std::string::size_type	dot = input.find('.');
-	// only accept strings that have at least a dot or an exponent
-	if (not (dot != input.npos || exponent != input.npos))
-	{
-		return FAILURE;
-	}
-	// if there is an exponent, checks that the string ends with a digit
-	// to handle cases like "42.e" or "42.e-"
-	char	back = input[input.size() - 1];
-	if (exponent != input.npos && not std::isdigit(back))
+	if (not (input.find('.') != input.npos || input.find('e') != input.npos))
 	{
 		return FAILURE;
 	}
 
-	std::stringstream	ss(input);
-	ss >> std::noskipws >> d;
-	if (ss.eof())
+	const char*		start = input.c_str();
+	char*			end = NULL;
+	d = std::strtod(start, &end);
+
+	if (*end != '\0')
 	{
-		if (ss.fail())
-		{
-			return OUT_OF_RANGE;
-		}
-		else
-		{
-			return SUCCESS;
-		}
+		return FAILURE;
+	}
+	else if (errno == ERANGE)
+	{
+		return OUT_OF_RANGE;
 	}
 	else
 	{
-		return FAILURE;
+		return SUCCESS;
 	}
 }

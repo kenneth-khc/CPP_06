@@ -1,20 +1,20 @@
-
+# **************************************************************************** #
 #                                                                              #
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
 #    By: kecheong <kecheong@student.42kl.edu.my>    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2025/01/06 07:04:54 by kecheong          #+#    #+#              #
-#    Updated: 2025/05/07 22:13:49 by kecheong         ###   ########.fr        #
+#    Created: 2025/05/15 23:00:07 by kecheong          #+#    #+#              #
+#    Updated: 2025/05/15 23:00:12 by kecheong         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 NAME := convert
 TESTS_NAME := tests
 
-CXX := g++
-CXXFLAGS := -Wall -Werror -Wextra -MMD -std=c++98 -pedantic -g3
+CXX := c++
+CXXFLAGS := -Wall -Werror -Wextra -MMD -std=c++98 -pedantic
 
 srcs := main.cpp ScalarConverter.cpp utils.cpp tests.cpp
 objs := $(addprefix obj/, $(srcs:.cpp=.o))
